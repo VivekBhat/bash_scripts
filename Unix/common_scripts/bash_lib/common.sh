@@ -28,20 +28,30 @@ function tmp() {
 }
 
 #--------------------------------------
-# Move to the workspaces folder of the current work repo dir
-# REPO_DIR is set by the work script (e.g. work/attentive.sh)
+# Point REPO_DIR at the dev folder and move there: `dev` or `dev <repo>`
+# Lets workon operate on $HOME/Projects/dev for this shell
+#--------------------------------------
+export DEV_REPO_DIR="$PROJECTS_FOLDER/dev"
+
+function dev() {
+    export REPO_DIR="$DEV_REPO_DIR"
+    mkdir -p "$REPO_DIR"
+    cd "$REPO_DIR/$1" || return 1
+    trace "Moved to dev folder :) "
+    ls -lh
+}
+
+#--------------------------------------
+# Move to the dev workspaces folder: $HOME/Projects/dev/workspaces
 #--------------------------------------
 function ws() {
-    if [ -z "$REPO_DIR" ]; then
-        echo "REPO_DIR is not set; source a work script first." >&2
-        return 1
-    fi
-    local workspaces="$REPO_DIR/workspaces"
+    local workspaces="$DEV_REPO_DIR/workspaces"
     mkdir -p "$workspaces"
     cd "$workspaces" || return 1
     trace "Moved to workspaces folder :) "
     ls -lh
 }
+
 # Function to add profile line if it doesn't exist
 function add_profile_line() {
     local profile_file="$1"
